@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecteur HLS</title>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<style>
+body{
+    background:#111;
+    color:white;
+    font-family:Arial;
+    padding:20px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+
+button{
+    padding:10px 20px;
+}
+
+video{
+    width:100%;
+    max-width:1000px;
+    margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<h1>Test lecteur IPTV</h1>
+
+<input
+    id="streamUrl"
+    placeholder="Collez une URL .m3u8 autorisée"
+/>
+
+<button onclick="loadVideo()">
+Lire le flux
+</button>
+
+<video id="video" controls autoplay></video>
+
+<script>
+function loadVideo() {
+
+    const video = document.getElementById('video');
+    const url = document.getElementById('streamUrl').value.trim();
+
+    if (!url) {
+        alert('Entrez une URL');
+        return;
+    }
+
+    if (Hls.isSupported()) {
+
+        const hls = new Hls();
+
+        hls.loadSource(url);
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            video.play();
+        });
+
+        hls.on(Hls.Events.ERROR, (event, data) => {
+            console.error(data);
+        });
+
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+
+        video.src = url;
+        video.play();
+
+    } else {
+
+        alert('HLS non supporté');
+    }
+}
+</script>
+
+</body>
+</html>
